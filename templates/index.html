@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YouTube Video Summarizer</title>
+
+    <!-- Google Fonts: Poppins for headings, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #FF0000;
+            /* YouTube Red */
+            --primary-hover: #CC0000;
+            --secondary: #606060;
+            /* YouTube Gray */
+            --bg-gradient: linear-gradient(135deg, #F9F9F9 0%, #E5E5E5 100%);
+            --card-bg: #FFFFFF;
+            --text-main: #0F0F0F;
+            /* YouTube Black */
+            --text-sub: #606060;
+            --shadow-soft: 0 4px 20px rgba(0, 0, 0, 0.08);
+            /* Cleaner, sharper shadow */
+            --success: #065FD4;
+            /* YouTube Blue (used for links/action) or Green for success */
+            --danger: #EF4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-main);
+        }
+
+        /* Main Container with Glassmorphism feel */
+        .app-container {
+            width: 100%;
+            max-width: 700px;
+            background: var(--card-bg);
+            border-radius: 24px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #FF0000 0%, #C40000 100%);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 60%);
+            animation: rotateBg 20s linear infinite;
+        }
+
+        @keyframes rotateBg {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .hero-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            animation: float 3s ease-in-out infinite;
+            display: inline-block;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.2));
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .hero h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 28px;
+            margin: 0;
+            letter-spacing: -0.5px;
+            position: relative;
+        }
+
+        .hero p {
+            font-size: 15px;
+            opacity: 0.9;
+            margin-top: 5px;
+            margin-bottom: 0;
+            position: relative;
+        }
+
+        /* Content Area */
+        .content {
+            padding: 30px;
+        }
+
+        /* Input Group */
+        .input-group {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--secondary);
+            font-size: 18px;
+            transition: color 0.3s;
+        }
+
+        .url-input {
+            width: 100%;
+            padding: 16px 16px 16px 50px;
+            border: 2px solid #E5E7EB;
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'Inter', sans-serif;
+            transition: all 0.3s ease;
+            background: #F9FAFB;
+        }
+
+        .url-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: #fff;
+            box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.1);
+        }
+
+        .url-input:focus+.input-icon {
+            color: var(--primary);
+        }
+
+        /* Button */
+        .btn-summarize {
+            width: 100%;
+            padding: 16px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-summarize:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(79, 70, 229, 0.3);
+        }
+
+        .btn-summarize:active {
+            transform: translateY(0);
+        }
+
+        .btn-summarize:disabled {
+            background: #CBD5E1;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Results Area */
+        .result-section {
+            margin-top: 30px;
+            opacity: 0;
+            transform: translateY(20px);
+            display: none;
+            /* JS toggles this */
+            transition: all 0.5s ease;
+        }
+
+        .result-section.visible {
+            opacity: 1;
+            transform: translateY(0);
+            display: block;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #E5E7EB;
+            padding-bottom: 10px;
+        }
+
+        .section-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 18px;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .summary-paper {
+            background: #fff;
+            border: 1px solid #E5E7EB;
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+            line-height: 1.7;
+            font-size: 15px;
+            color: #374151;
+            position: relative;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02);
+            white-space: pre-wrap;
+            /* Respect format from backend */
+        }
+
+        .summary-paper p {
+            margin-bottom: 1em;
+        }
+
+        /* Scrollbar */
+        .summary-paper::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .summary-paper::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        .summary-paper::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 10px;
+        }
+
+        /* Footer Actions */
+        .footer-actions {
+            margin-top: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .success-banner {
+            background: #ECFDF5;
+            color: #065F46;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            border: 1px solid #A7F3D0;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        .btn-download {
+            background: #1F2937;
+            color: white;
+            text-decoration: none;
+            padding: 14px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: 600;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-download:hover {
+            background: #000;
+            transform: scale(1.02);
+        }
+
+        /* Loaders */
+        .loading-state {
+            display: none;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .dots-loader span {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--primary);
+            margin: 0 4px;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .dots-loader span:nth-child(1) {
+            animation-delay: -0.32s;
+        }
+
+        .dots-loader span:nth-child(2) {
+            animation-delay: -0.16s;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            80%,
+            100% {
+                transform: scale(0);
+            }
+
+            40% {
+                transform: scale(1);
+            }
+        }
+
+        /* Responsive Design & Mobile Optimizations */
+
+        /* Tablet & Smaller Laptops */
+        @media (max-width: 768px) {
+            .app-container {
+                margin: 20px;
+                width: 95%;
+            }
+
+            .hero {
+                padding: 35px 20px;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .content {
+                padding: 25px;
+            }
+        }
+
+        /* Mobile Phones */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+                /* Align to top on mobile */
+            }
+
+            .app-container {
+                margin: 0;
+                width: 100%;
+                border-radius: 16px;
+                /* Slightly less round on mobile */
+            }
+
+            .hero {
+                padding: 30px 20px;
+            }
+
+            .hero-icon {
+                font-size: 40px;
+                margin-bottom: 10px;
+            }
+
+            .hero h1 {
+                font-size: 22px;
+            }
+
+            .hero p {
+                font-size: 14px;
+            }
+
+            .content {
+                padding: 20px;
+            }
+
+            .url-input {
+                padding: 14px 14px 14px 45px;
+                /* Slightly smaller padding */
+                font-size: 15px;
+            }
+
+            .input-icon {
+                left: 14px;
+                font-size: 16px;
+            }
+
+            .btn-summarize {
+                padding: 14px;
+                font-size: 15px;
+            }
+
+            .summary-paper {
+                padding: 15px;
+                font-size: 14px;
+                max-height: 50vh;
+                /* dynamic height on mobile */
+                word-wrap: break-word;
+                /* Prevent overflow */
+            }
+
+            .section-header {
+                flex-direction: row;
+                /* Keep row but ensure alignment */
+            }
+        }
+
+        /* Very Small Screens (Foldables/SE) */
+        @media (max-width: 350px) {
+            .hero h1 {
+                font-size: 20px;
+            }
+
+            .btn-summarize span {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+        <!-- Hero Header -->
+        <div class="hero">
+            <div class="hero-icon">
+                <i class="fa-brands fa-youtube"></i>
+            </div>
+            <h1>Smart Summarizer</h1>
+            <p>Paste a link, get the insights. Powered by AI.</p>
+        </div>
+
+        <div class="content">
+            <!-- Input Area -->
+            <div class="input-group">
+                <input type="text" id="urlInput" class="url-input"
+                    placeholder="Paste YouTube Link (e.g. https://youtu.be/...)" autocomplete="off">
+                <i class="fa-solid fa-link input-icon"></i>
+            </div>
+
+            <button id="summarizeBtn" class="btn-summarize" onclick="summarizeVideo()">
+                <span>Summarize Video</span>
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </button>
+
+            <!-- Loading Indicator -->
+            <div class="loading-state" id="loadingState">
+                <div class="dots-loader">
+                    <span></span><span></span><span></span>
+                </div>
+                <p style="color: var(--secondary); font-size: 14px; margin-top: 10px;">Analyzing transcript...</p>
+            </div>
+
+            <!-- Results Section -->
+            <div id="resultsSection" class="result-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fa-regular fa-file-lines" style="color: var(--primary);"></i>
+                        Summary
+                    </div>
+                    <!-- Optional: Copy button could go here -->
+                </div>
+
+                <div class="summary-paper" id="summaryContent">
+                    <!-- Content will be injected here -->
+                </div>
+
+                <div class="footer-actions">
+                    <div class="success-banner">
+                        <i class="fa-solid fa-circle-check"></i>
+                        PDF Study Guide generated successfully!
+                    </div>
+                    <a href="#" id="downloadLink" class="btn-download">
+                        <i class="fa-solid fa-file-pdf"></i>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+
+            <!-- Error Message (Hidden by default, used via JS alert or injection) -->
+        </div>
+    </div>
+
+    <script>
+        async function summarizeVideo() {
+            const urlInput = document.getElementById('urlInput');
+            const btn = document.getElementById('summarizeBtn');
+            const loading = document.getElementById('loadingState');
+            const results = document.getElementById('resultsSection');
+            const content = document.getElementById('summaryContent');
+            const downloadLink = document.getElementById('downloadLink');
+
+            const url = urlInput.value.trim();
+
+            if (!url) {
+                // Shake validation effect
+                urlInput.style.borderColor = "#EF4444";
+                setTimeout(() => urlInput.style.borderColor = "#E5E7EB", 200);
+                setTimeout(() => urlInput.style.borderColor = "#EF4444", 400);
+                setTimeout(() => urlInput.style.borderColor = "#E5E7EB", 600);
+                return;
+            }
+
+            // UI State: Loading
+            btn.disabled = true;
+            btn.innerHTML = '<span>Processing...</span>';
+            loading.style.display = 'block';
+            results.classList.remove('visible'); // Hide previous results
+
+            try {
+                const response = await fetch('/summarize', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                const data = await response.json();
+
+                // UI State: Done
+                loading.style.display = 'none';
+
+                if (response.ok) {
+                    content.textContent = data.summary; // Use textContent to respect whitespace safely
+                    if (data.pdf_url) {
+                        downloadLink.href = data.pdf_url;
+                    }
+
+                    // Reveal results
+                    results.classList.add('visible');
+
+                    // Smooth scroll to results
+                    setTimeout(() => {
+                        results.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    }, 100);
+
+                } else {
+                    alert(`Error: ${data.error || "Failed to process video."}`);
+                }
+
+            } catch (error) {
+                loading.style.display = 'none';
+                alert("Network Error: Could not connect to the server.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<span>Summarize Video</span> <i class="fa-solid fa-wand-magic-sparkles"></i>';
+            }
+        }
+
+        // Enter key support
+        document.getElementById('urlInput').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') summarizeVideo();
+        });
+
+        // Input focus visual reset
+        document.getElementById('urlInput').addEventListener('focus', function () {
+            this.style.borderColor = '#FF0000';
+        });
+    </script>
+</body>
+
+</html>
